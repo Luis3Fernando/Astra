@@ -7,6 +7,7 @@ import { COLORS } from '@/core/theme/colors';
 import { useThemeStore } from '@/core/state/useThemeStore';
 import { useUserConfigStore } from '@/core/state/useUserConfigStore';
 import { ConfirmResetModal } from '@/shared/components/modal/ConfirmResetModal';
+import { haptics } from '@/shared/feedback/haptics';
 import { useSettingsActions } from '../../hooks/useSettingsActions';
 import { styles } from './SettingsScreen.styles';
 
@@ -20,8 +21,8 @@ export const SettingsScreen = () => {
   const resetTheme = useThemeStore((state) => state.resetTheme);
 
   const favoritePlanetId = useUserConfigStore((state) => state.favoritePlanetId);
-  const isAudioEnabled = useUserConfigStore((state) => state.isAudioEnabled);
-  const setAudioEnabled = useUserConfigStore((state) => state.setAudioEnabled);
+  const isHapticsEnabled = useUserConfigStore((state) => state.isHapticsEnabled);
+  const setHapticsEnabled = useUserConfigStore((state) => state.setHapticsEnabled);
   const startWithFavoritePlanet = useUserConfigStore(
     (state) => state.startWithFavoritePlanet
   );
@@ -48,6 +49,12 @@ export const SettingsScreen = () => {
       return;
     }
     setStartWithFavoritePlanet(newValue);
+  };
+
+  const handleToggleHaptics = (newValue: boolean) => {
+    setHapticsEnabled(newValue);
+    // Let the user feel what they just turned on.
+    if (newValue) haptics.tap();
   };
 
   const handleConfirmReset = () => {
@@ -90,13 +97,13 @@ export const SettingsScreen = () => {
             <View style={styles.rowItem}>
               <View style={styles.rowLeft}>
                 <View style={styles.iconBox}>
-                  <Feather name="volume-2" size={17} color={activeAccent} />
+                  <Feather name="smartphone" size={17} color={activeAccent} />
                 </View>
-                <Text style={styles.rowLabel}>Efectos sonoros</Text>
+                <Text style={styles.rowLabel}>Vibración</Text>
               </View>
               <Switch
-                value={isAudioEnabled}
-                onValueChange={setAudioEnabled}
+                value={isHapticsEnabled}
+                onValueChange={handleToggleHaptics}
                 trackColor={{ false: 'rgba(255, 255, 255, 0.1)', true: activeAccent }}
                 thumbColor={COLORS.textPrimary}
               />

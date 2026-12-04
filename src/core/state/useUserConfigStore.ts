@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 interface UserConfigState {
   hasCompletedOnboarding: boolean;
-  isAudioEnabled: boolean;
+  isHapticsEnabled: boolean;
   favoritePlanetId: string | null;
   lastSelectedPlanetId: string | null;
   startWithFavoritePlanet: boolean;
@@ -12,7 +12,7 @@ interface UserConfigState {
   resetOnboarding: () => void;
   toggleFavoritePlanet: (planetId: string) => boolean;
   setLastSelectedPlanetId: (planetId: string) => void;
-  setAudioEnabled: (enabled: boolean) => void;
+  setHapticsEnabled: (enabled: boolean) => void;
   setStartWithFavoritePlanet: (enabled: boolean) => void;
   resetAllSettings: () => void;
   resetAppCompletely: () => void;
@@ -22,7 +22,7 @@ export const useUserConfigStore = create<UserConfigState>()(
   persist(
     (set, get) => ({
       hasCompletedOnboarding: false,
-      isAudioEnabled: true,
+      isHapticsEnabled: true,
       favoritePlanetId: null,
       lastSelectedPlanetId: null,
       startWithFavoritePlanet: false,
@@ -39,12 +39,12 @@ export const useUserConfigStore = create<UserConfigState>()(
       },
       setLastSelectedPlanetId: (planetId: string) =>
         set({ lastSelectedPlanetId: planetId }),
-      setAudioEnabled: (enabled: boolean) => set({ isAudioEnabled: enabled }),
+      setHapticsEnabled: (enabled: boolean) => set({ isHapticsEnabled: enabled }),
       setStartWithFavoritePlanet: (enabled: boolean) =>
         set({ startWithFavoritePlanet: enabled }),
       resetAllSettings: () =>
         set({
-          isAudioEnabled: true,
+          isHapticsEnabled: true,
           favoritePlanetId: null,
           lastSelectedPlanetId: null,
           startWithFavoritePlanet: false,
@@ -52,7 +52,7 @@ export const useUserConfigStore = create<UserConfigState>()(
       resetAppCompletely: () =>
         set({
           hasCompletedOnboarding: true,
-          isAudioEnabled: true,
+          isHapticsEnabled: true,
           favoritePlanetId: null,
           lastSelectedPlanetId: null,
           startWithFavoritePlanet: false,
@@ -61,6 +61,16 @@ export const useUserConfigStore = create<UserConfigState>()(
     {
       name: 'astra-user-config',
       storage: createJSONStorage(() => AsyncStorage),
+      version: 1,
+      // v1 replaced the unused sound effects toggle with haptics.
+      migrate: (persistedState, version) => {
+        const state = persistedState as Record<string, unknown>;
+        if (version < 1) {
+          const { isAudioEnabled: _removed, ...rest } = state;
+          return rest as unknown as UserConfigState;
+        }
+        return state as unknown as UserConfigState;
+      },
     }
   )
 );

@@ -12,6 +12,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Planet } from '@/core/types/planet.types';
 import { COLORS } from '@/core/theme/colors';
+import { ENTERING } from '@/shared/animations/transitions';
 import { styles } from './FirstDetailPage.styles';
 
 interface FirstDetailPageProps {
@@ -39,26 +40,30 @@ export const FirstDetailPage = ({ planet, onNextPage }: FirstDetailPageProps) =>
 
   return (
     <View style={styles.pageContainer}>
-      <View style={styles.topInfo}>
+      <Animated.View style={styles.topInfo} entering={ENTERING.detailTitle}>
         <Text style={styles.title}>{planet.name.toUpperCase()}</Text>
         <Text style={[styles.subtitle, { color: planet.accentColor }]}>
           {planet.tagline}
         </Text>
-      </View>
-      <View style={styles.horizonWrapper} pointerEvents="none">
+      </Animated.View>
+      <Animated.View
+        style={styles.horizonWrapper}
+        pointerEvents="none"
+        entering={ENTERING.planetRise}
+      >
         <Image
           source={planet.image}
           style={styles.planetImage}
           resizeMode="contain"
         />
-      </View>
+      </Animated.View>
       <LinearGradient
         colors={['transparent', 'rgba(11, 10, 16, 0.7)', COLORS.background]}
         locations={[0, 0.6, 1]}
         style={styles.bottomGradient}
         pointerEvents="none"
       />
-      <View style={styles.bottomArea}>
+      <Animated.View style={styles.bottomArea} entering={ENTERING.detailCard}>
         <View style={[styles.atmosphereCard, { borderColor: `${planet.accentColor}33` }]}>
           <View style={styles.cardHeader}>
             <Text style={styles.cardTitle}>ATMÓSFERA Y CONDICIONES</Text>
@@ -96,7 +101,7 @@ export const FirstDetailPage = ({ planet, onNextPage }: FirstDetailPageProps) =>
             <Ionicons name="chevron-down" size={24} color={planet.accentColor} />
           </Animated.View>
         </Pressable>
-      </View>
+      </Animated.View>
     </View>
   );
 };

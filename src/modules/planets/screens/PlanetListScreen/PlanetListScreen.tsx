@@ -6,6 +6,7 @@ import { useThemeStore, PlanetKey } from '@/core/state/useThemeStore';
 import { useUserConfigStore } from '@/core/state/useUserConfigStore';
 import { Planet } from '@/core/types/planet.types';
 import { ENTERING } from '@/shared/animations/transitions';
+import { haptics } from '@/shared/feedback/haptics';
 import { styles } from './PlanetListScreen.styles';
 import { COLORS } from '@/core/theme/colors';
 import { ITEM_HEIGHT } from './components/OrbitSelector/PlanetWheelItem.styles';
@@ -110,6 +111,7 @@ export const PlanetListScreen = () => {
 
   const handlePlanetPress = useCallback(
     (planetId: string) => {
+      haptics.tap();
       setLastSelectedPlanetId(planetId);
       router.push(`/planet/${planetId}`);
     },

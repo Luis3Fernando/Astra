@@ -7,6 +7,7 @@ import {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { TIMINGS } from '@/shared/animations/transitions';
+import { haptics } from '@/shared/feedback/haptics';
 
 const SETTLE_DELAY_MS = 160;
 
@@ -46,7 +47,10 @@ export const usePlanetWheelSelection = ({
     };
   }, [floatPhase]);
 
-  const scheduleSettle = useCallback((index: number) => {
+  // Runs once per planet crossed (not per frame): a selection tick right
+  // away, and the store commit once the wheel comes to rest.
+  const handleIndexChange = useCallback((index: number) => {
+    haptics.selection();
     if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
     settleTimerRef.current = setTimeout(() => {
       settleTimerRef.current = null;
@@ -74,11 +78,11 @@ export const usePlanetWheelSelection = ({
         );
         if (index !== activeIndex.value) {
           activeIndex.value = index;
-          scheduleOnRN(scheduleSettle, index);
+          scheduleOnRN(handleIndexChange, index);
         }
       },
     },
-    [maxIndex, itemHeight, scheduleSettle]
+    [maxIndex, itemHeight, handleIndexChange]
   );
 
   return { scrollY, floatPhase, onScroll, syncToIndex };

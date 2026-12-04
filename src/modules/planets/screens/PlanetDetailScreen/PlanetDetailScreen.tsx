@@ -12,6 +12,8 @@ import {
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { COLORS } from '@/core/theme/colors';
 import { useThemeStore, PlanetKey } from '@/core/state/useThemeStore';
+import { Planet } from '@/core/types/planet.types';
+import { haptics } from '@/shared/feedback/haptics';
 import { usePlanetDetail } from '../../hooks/usePlanetDetail';
 import { usePlanets } from '../../hooks/usePlanets';
 import { DetailHeader } from './components/DetailHeader';
@@ -24,6 +26,11 @@ import { useUserConfigStore } from '@/core/state/useUserConfigStore';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
+// Hyperjump timeline: the planet is swapped under the opaque overlay once the
+// rocket has left the screen, then the overlay fades out over the new planet.
+const SWAP_PLANET_AT_MS = 1100;
+const MIN_TRANSITION_MS = 1200;
+
 export const PlanetDetailScreen = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -32,8 +39,10 @@ export const PlanetDetailScreen = () => {
 
   const scrollRef = useRef<ScrollViewInstance>(null);
   const [activePageIndex, setActivePageIndex] = useState(0);
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const [targetPlanetName, setTargetPlanetName] = useState('');
+  const [transitionTarget, setTransitionTarget] = useState<Planet | null>(null);
+  const [hasMinTransitionElapsed, setHasMinTransitionElapsed] = useState(false);
+  const transitionTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const isTransitioning = transitionTarget !== null;
 
   const setPlanetTheme = useThemeStore((state) => state.setPlanetTheme);
   const setCustomAccent = useThemeStore((state) => state.setCustomAccent);
@@ -52,6 +61,18 @@ export const PlanetDetailScreen = () => {
     }
   }, [planet, setPlanetTheme, setCustomAccent, setLastSelectedPlanetId]);
 
+  useEffect(() => {
+    if (transitionTarget && hasMinTransitionElapsed && planet?.id === transitionTarget.id) {
+      setTransitionTarget(null);
+      haptics.tap();
+    }
+  }, [transitionTarget, hasMinTransitionElapsed, planet]);
+
+  useEffect(() => {
+    const timers = transitionTimersRef.current;
+    return () => timers.forEach(clearTimeout);
+  }, []);
+
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const offsetY = event.nativeEvent.contentOffset.y;
     const page = Math.round(offsetY / SCREEN_HEIGHT);
@@ -63,13 +84,16 @@ export const PlanetDetailScreen = () => {
   const navigateToPlanetByIndex = (nextIndex: number) => {
     if (!planets.length || isTransitioning) return;
     const targetPlanet = planets[nextIndex];
-    setTargetPlanetName(targetPlanet.name);
-    setIsTransitioning(true);
+    haptics.tap();
+    setHasMinTransitionElapsed(false);
+    setTransitionTarget(targetPlanet);
 
-    setTimeout(() => {
-      router.replace(`/planet/${targetPlanet.id}`);
-      setIsTransitioning(false);
-    }, 1800);
+    // Updating the param keeps this screen mounted, so no Stack animation can
+    // flash the previous planet; the content swaps while it is still covered.
+    transitionTimersRef.current.push(
+      setTimeout(() => router.setParams({ id: targetPlanet.id }), SWAP_PLANET_AT_MS),
+      setTimeout(() => setHasMinTransitionElapsed(true), MIN_TRANSITION_MS)
+    );
   };
 
   const handlePrevPlanet = () => {
@@ -102,10 +126,10 @@ export const PlanetDetailScreen = () => {
     <View style={styles.container}>
       <StarFieldOverlay />
 
-      {isTransitioning && (
+      {transitionTarget && (
         <SpaceTransitionOverlay
-          accentColor={planet.accentColor}
-          targetPlanetName={targetPlanetName}
+          accentColor={transitionTarget.accentColor}
+          targetPlanetName={transitionTarget.name}
         />
       )}
 
@@ -128,9 +152,11 @@ export const PlanetDetailScreen = () => {
         scrollEventThrottle={16}
         style={styles.scrollArea}
       >
-        <FirstDetailPage planet={planet} onNextPage={scrollToSecondPage} />
-        <SecondDetailPage planet={planet} />
-        <ThirdDetailPage planet={planet} />
+        {/* Keyed by planet so each arrival replays the entrance animations
+            and no page state leaks from the previous planet. */}
+        <FirstDetailPage key={`first-${planet.id}`} planet={planet} onNextPage={scrollToSecondPage} />
+        <SecondDetailPage key={`second-${planet.id}`} planet={planet} />
+        <ThirdDetailPage key={`third-${planet.id}`} planet={planet} />
       </ScrollView>
 
       <View style={styles.pageIndicatorContainer}>

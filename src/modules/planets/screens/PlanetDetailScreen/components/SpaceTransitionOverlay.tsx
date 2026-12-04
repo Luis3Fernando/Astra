@@ -5,11 +5,11 @@ import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withTiming,
-  withSequence,
   Easing,
 } from 'react-native-reanimated';
-import { COLORS } from '../../../../../core/theme/colors';
-import { FONTS } from '../../../../../core/theme/typography';
+import { COLORS } from '@/core/theme/colors';
+import { FONTS } from '@/core/theme/typography';
+import { ENTERING, EXITING } from '@/shared/animations/transitions';
 
 const { height } = Dimensions.get('window');
 
@@ -24,11 +24,8 @@ export const SpaceTransitionOverlay = ({ accentColor, targetPlanetName }: Props)
   const textOpacity = useSharedValue(0);
 
   useEffect(() => {
-    textOpacity.value = withSequence(
-      withTiming(1, { duration: 300 }),
-      withTiming(1, { duration: 500 }),
-      withTiming(0, { duration: 300 })
-    );
+    // The text stays until the overlay itself fades out on unmount.
+    textOpacity.value = withTiming(1, { duration: 300 });
 
     rocketY.value = withTiming(-140, {
       duration: 1100,
@@ -53,7 +50,11 @@ export const SpaceTransitionOverlay = ({ accentColor, targetPlanetName }: Props)
   }));
 
   return (
-    <Animated.View style={styles.container}>
+    <Animated.View
+      style={styles.container}
+      entering={ENTERING.overlay}
+      exiting={EXITING.overlay}
+    >
       <Animated.View style={[styles.textWrapper, animatedTextStyle]}>
         <Text style={styles.subtext}>SALTO HIPERESPACIAL</Text>
         <Text style={[styles.targetText, { color: accentColor }]}>
