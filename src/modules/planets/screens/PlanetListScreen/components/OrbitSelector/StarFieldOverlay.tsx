@@ -1,9 +1,8 @@
 import React, { useMemo, useEffect } from 'react';
-import { StyleSheet, Dimensions } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
+import { StyleSheet, Dimensions, View } from 'react-native';
 import Animated, {
   useSharedValue,
-  useAnimatedProps,
+  useAnimatedStyle,
   withRepeat,
   withSequence,
   withTiming,
@@ -12,7 +11,6 @@ import Animated, {
 } from 'react-native-reanimated';
 
 const { width, height } = Dimensions.get('window');
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const STAR_COLORS = ['#FFFFFF', '#FFD8A8', '#67E8F9', '#F472B6'];
 
 interface StarData {
@@ -50,17 +48,26 @@ const TwinkleStar = ({ star }: { star: StarData }) => {
     );
   }, [star, opacity]);
 
-  const animatedProps = useAnimatedProps(() => ({
+  // Plain views animate opacity natively; animated SVG props would force the
+  // whole <Svg> to redraw every frame, competing with the wheel scroll.
+  const animatedStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,
   }));
 
   return (
-    <AnimatedCircle
-      cx={star.cx}
-      cy={star.cy}
-      r={star.r}
-      fill={star.color}
-      animatedProps={animatedProps}
+    <Animated.View
+      style={[
+        styles.star,
+        {
+          left: star.cx - star.r,
+          top: star.cy - star.r,
+          width: star.r * 2,
+          height: star.r * 2,
+          borderRadius: star.r,
+          backgroundColor: star.color,
+        },
+        animatedStyle,
+      ]}
     />
   );
 };
@@ -89,15 +96,16 @@ export const StarFieldOverlay = () => {
   }, []);
 
   return (
-    <Svg
-      width={width}
-      height={height}
-      style={StyleSheet.absoluteFill}
-      pointerEvents="none"
-    >
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
       {stars.map((star) => (
         <TwinkleStar key={star.id} star={star} />
       ))}
-    </Svg>
+    </View>
   );
 };
+
+const styles = StyleSheet.create({
+  star: {
+    position: 'absolute',
+  },
+});

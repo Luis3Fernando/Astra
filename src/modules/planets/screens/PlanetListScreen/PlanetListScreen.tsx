@@ -1,17 +1,16 @@
-import React, { useRef, useEffect } from 'react';
-import { View, Text, Dimensions, ActivityIndicator } from 'react-native';
+import React, { useRef, useEffect, useCallback, useMemo } from 'react';
+import { View, Text, Dimensions, ActivityIndicator, type ListRenderItem } from 'react-native';
 import { useRouter } from 'expo-router';
-import Animated, {
-  useSharedValue,
-  useAnimatedScrollHandler,
-  runOnJS,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, interpolateColor } from 'react-native-reanimated';
 import { useThemeStore, PlanetKey } from '@/core/state/useThemeStore';
 import { useUserConfigStore } from '@/core/state/useUserConfigStore';
+import { Planet } from '@/core/types/planet.types';
+import { ENTERING } from '@/shared/animations/transitions';
 import { styles } from './PlanetListScreen.styles';
 import { COLORS } from '@/core/theme/colors';
 import { ITEM_HEIGHT } from './components/OrbitSelector/PlanetWheelItem.styles';
 import { usePlanets } from '../../hooks/usePlanets';
+import { usePlanetWheelSelection } from '../../hooks/usePlanetWheelSelection';
 import { StarFieldOverlay } from './components/OrbitSelector/StarFieldOverlay';
 import { PlanetWheelItem } from './components/OrbitSelector/PlanetWheelItem';
 
@@ -21,39 +20,67 @@ const TABBAR_OFFSET = 80;
 const USABLE_HEIGHT = WINDOW_HEIGHT - HEADER_OFFSET - TABBAR_OFFSET;
 const CENTER_PADDING = (USABLE_HEIGHT - ITEM_HEIGHT) / 2;
 
+const LIST_CONTENT_STYLE = {
+  paddingTop: CENTER_PADDING,
+  paddingBottom: CENTER_PADDING + ITEM_HEIGHT,
+};
+
+const keyExtractor = (item: Planet) => item.id;
+
+const getItemLayout = (_: unknown, index: number) => ({
+  length: ITEM_HEIGHT,
+  offset: ITEM_HEIGHT * index,
+  index,
+});
+
 export const PlanetListScreen = () => {
   const router = useRouter();
   const { planets, isLoading } = usePlanets();
-  const listRef = useRef<Animated.FlatList<any>>(null);
+  const listRef = useRef<Animated.FlatList<Planet>>(null);
 
   const activeAccent = useThemeStore((state) => state.activeAccent);
   const setPlanetTheme = useThemeStore((state) => state.setPlanetTheme);
   const setCustomAccent = useThemeStore((state) => state.setCustomAccent);
-  const lastSelectedPlanetId = useUserConfigStore((state) => state.lastSelectedPlanetId);
   const setLastSelectedPlanetId = useUserConfigStore((state) => state.setLastSelectedPlanetId);
 
-  const initialIndex = Math.max(
-    0,
-    planets.findIndex((p) => p.id === lastSelectedPlanetId)
+  // Read once: the stored selection only decides where the wheel starts.
+  // Subscribing to it would re-run the restore effect on every selection
+  // and yank the list back while the user is still scrolling.
+  const initialIndexRef = useRef<number | null>(null);
+  if (initialIndexRef.current === null && planets.length) {
+    const storedId = useUserConfigStore.getState().lastSelectedPlanetId;
+    initialIndexRef.current = Math.max(0, planets.findIndex((p) => p.id === storedId));
+  }
+  const initialIndex = initialIndexRef.current ?? 0;
+
+  const commitSelection = useCallback(
+    (index: number) => {
+      const planet = planets[index];
+      if (!planet) return;
+      if (planet.id in COLORS.planets) {
+        setPlanetTheme(planet.id as PlanetKey);
+      } else {
+        setCustomAccent(planet.accentColor);
+      }
+      setLastSelectedPlanetId(planet.id);
+    },
+    [planets, setPlanetTheme, setCustomAccent, setLastSelectedPlanetId]
   );
 
-  const scrollY = useSharedValue(initialIndex * ITEM_HEIGHT);
-  const lastIndexRef = useRef<number>(initialIndex);
+  const { scrollY, floatPhase, onScroll, syncToIndex } = usePlanetWheelSelection({
+    itemCount: planets.length,
+    itemHeight: ITEM_HEIGHT,
+    initialIndex,
+    onSelectionSettled: commitSelection,
+  });
 
-  const syncPlanetAccent = (planetId: string, accentColor: string) => {
-    if (planetId in COLORS.planets) {
-      setPlanetTheme(planetId as PlanetKey);
-    } else {
-      setCustomAccent(accentColor);
-    }
-  };
-
+  const hasRestoredRef = useRef(false);
   useEffect(() => {
-    if (!planets.length) return;
-    const targetPlanet = planets[initialIndex] || planets[0];
-    scrollY.value = initialIndex * ITEM_HEIGHT;
-    syncPlanetAccent(targetPlanet.id, targetPlanet.accentColor);
-    setLastSelectedPlanetId(targetPlanet.id);
+    if (!planets.length || hasRestoredRef.current) return;
+    hasRestoredRef.current = true;
+
+    syncToIndex(initialIndex);
+    commitSelection(initialIndex);
 
     const timer = setTimeout(() => {
       listRef.current?.scrollToOffset({
@@ -63,24 +90,44 @@ export const PlanetListScreen = () => {
     }, 20);
 
     return () => clearTimeout(timer);
-  }, [planets, initialIndex]);
+  }, [planets, initialIndex, syncToIndex, commitSelection]);
 
-  const updateGlobalAccent = (index: number) => {
-    if (index >= 0 && index < planets.length && index !== lastIndexRef.current) {
-      lastIndexRef.current = index;
-      const targetPlanet = planets[index];
-      syncPlanetAccent(targetPlanet.id, targetPlanet.accentColor);
-      setLastSelectedPlanetId(targetPlanet.id);
-    }
-  };
+  // The title follows the wheel frame by frame on the UI thread, blending
+  // between neighbouring planet colours instead of jumping when state commits.
+  const accentStops = useMemo(
+    () => ({
+      input: planets.map((_, i) => i * ITEM_HEIGHT),
+      output: planets.map((p) => p.accentColor),
+    }),
+    [planets]
+  );
 
-  const onScroll = useAnimatedScrollHandler({
-    onScroll: (event) => {
-      scrollY.value = event.contentOffset.y;
-      const currentIndex = Math.round(event.contentOffset.y / ITEM_HEIGHT);
-      runOnJS(updateGlobalAccent)(currentIndex);
-    },
+  const titleColorStyle = useAnimatedStyle(() => {
+    const { input, output } = accentStops;
+    if (output.length < 2) return { color: output[0] ?? COLORS.primary };
+    return { color: interpolateColor(scrollY.value, input, output) };
   });
+
+  const handlePlanetPress = useCallback(
+    (planetId: string) => {
+      setLastSelectedPlanetId(planetId);
+      router.push(`/planet/${planetId}`);
+    },
+    [router, setLastSelectedPlanetId]
+  );
+
+  const renderItem = useCallback<ListRenderItem<Planet>>(
+    ({ item, index }) => (
+      <PlanetWheelItem
+        planet={item}
+        index={index}
+        scrollY={scrollY}
+        floatPhase={floatPhase}
+        onPress={handlePlanetPress}
+      />
+    ),
+    [scrollY, floatPhase, handlePlanetPress]
+  );
 
   if (isLoading) {
     return (
@@ -94,43 +141,28 @@ export const PlanetListScreen = () => {
     <View style={styles.container}>
       <StarFieldOverlay />
 
-      <View style={styles.header}>
+      <Animated.View style={styles.header} entering={ENTERING.header}>
         <Text style={styles.subtitle}>SISTEMA SOLAR</Text>
-        <Text style={[styles.title, { color: activeAccent }]}>PLANETAS</Text>
-      </View>
+        <Animated.Text style={[styles.title, titleColorStyle]}>PLANETAS</Animated.Text>
+      </Animated.View>
 
-      <Animated.FlatList
-        ref={listRef}
-        data={planets}
-        keyExtractor={(item) => item.id}
-        showsVerticalScrollIndicator={false}
-        snapToInterval={ITEM_HEIGHT}
-        decelerationRate="fast"
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-        initialScrollIndex={initialIndex}
-        getItemLayout={(_, index) => ({
-          length: ITEM_HEIGHT,
-          offset: ITEM_HEIGHT * index,
-          index,
-        })}
-        style={styles.list}
-        contentContainerStyle={{
-          paddingTop: CENTER_PADDING,
-          paddingBottom: CENTER_PADDING + ITEM_HEIGHT,
-        }}
-        renderItem={({ item, index }) => (
-          <PlanetWheelItem
-            planet={item}
-            index={index}
-            scrollY={scrollY}
-            onPress={() => {
-              setLastSelectedPlanetId(item.id);
-              router.push(`/planet/${item.id}`);
-            }}
-          />
-        )}
-      />
+      <Animated.View style={styles.list} entering={ENTERING.content}>
+        <Animated.FlatList
+          ref={listRef}
+          data={planets}
+          keyExtractor={keyExtractor}
+          showsVerticalScrollIndicator={false}
+          snapToInterval={ITEM_HEIGHT}
+          decelerationRate="fast"
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+          initialScrollIndex={initialIndex}
+          getItemLayout={getItemLayout}
+          style={styles.list}
+          contentContainerStyle={LIST_CONTENT_STYLE}
+          renderItem={renderItem}
+        />
+      </Animated.View>
     </View>
   );
 };

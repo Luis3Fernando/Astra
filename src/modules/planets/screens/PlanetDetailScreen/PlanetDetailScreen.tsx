@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
   NativeSyntheticEvent,
   NativeScrollEvent,
+  type ScrollViewInstance,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { COLORS } from '@/core/theme/colors';
@@ -29,7 +30,7 @@ export const PlanetDetailScreen = () => {
   const { planets } = usePlanets();
   const { planet, isLoading } = usePlanetDetail(id);
 
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const [activePageIndex, setActivePageIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [targetPlanetName, setTargetPlanetName] = useState('');

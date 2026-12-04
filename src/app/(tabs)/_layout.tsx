@@ -39,7 +39,7 @@ export default function TabLayout() {
             <Ionicons
               name={focused ? 'planet' : 'planet-outline'}
               size={22}
-              color={color}
+              color={color as string}
             />
           ),
         }}
@@ -52,7 +52,7 @@ export default function TabLayout() {
             <Ionicons
               name={focused ? 'rocket' : 'rocket-outline'}
               size={22}
-              color={color}
+              color={color as string}
             />
           ),
         }}
@@ -65,7 +65,7 @@ export default function TabLayout() {
             <Ionicons
               name={focused ? 'settings-sharp' : 'settings-outline'}
               size={22}
-              color={color}
+              color={color as string}
             />
           ),
         }}
