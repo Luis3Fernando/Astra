@@ -47,6 +47,12 @@ export const ENTERING = {
   overlay: FadeIn.duration(220),
 } as const;
 
+/** Content blocks that settle into place one after another. */
+export const staggeredEntrance = (order: number) =>
+  FadeInDown.duration(520)
+    .delay(120 + order * 90)
+    .easing(Easing.out(Easing.cubic));
+
 export const EXITING = {
   overlay: FadeOut.duration(380).easing(Easing.inOut(Easing.quad)),
 } as const;
