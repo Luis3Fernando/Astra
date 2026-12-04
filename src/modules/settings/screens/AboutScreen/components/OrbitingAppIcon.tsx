@@ -18,7 +18,6 @@ interface Props {
   accentColor: string;
 }
 
-/** The app icon floating in its own little system, with two moons orbiting. */
 export const OrbitingAppIcon = ({ accentColor }: Props) => {
   const innerTurn = useSharedValue(0);
   const outerTurn = useSharedValue(0);
@@ -46,17 +45,14 @@ export const OrbitingAppIcon = ({ accentColor }: Props) => {
     <View style={styles.stage}>
       <View style={[styles.glow, styles.glowOuter, { backgroundColor: accentColor }]} />
       <View style={[styles.glow, styles.glowInner, { backgroundColor: accentColor }]} />
-
       <View style={[styles.ring, styles.outerRing]} />
       <View style={[styles.ring, styles.innerRing, { borderColor: `${accentColor}33` }]} />
-
       <Animated.View style={[styles.orbit, styles.outerRing, outerOrbitStyle]}>
         <View style={[styles.moon, styles.outerMoon]} />
       </Animated.View>
       <Animated.View style={[styles.orbit, styles.innerRing, innerOrbitStyle]}>
         <View style={[styles.moon, styles.innerMoon, { backgroundColor: accentColor }]} />
       </Animated.View>
-
       <Animated.View style={[styles.iconFrame, { borderColor: `${accentColor}55` }, iconStyle]}>
         <Image
           source={require('../../../../../../assets/icon.png')}

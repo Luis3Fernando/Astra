@@ -17,11 +17,6 @@ interface Props {
   accentColor: string;
 }
 
-/**
- * The sky behind the detail pages. Scrolling down feels like descending
- * towards the planet: the stars drift slower than the content, a dark veil
- * closes in and a faint glow of the planet's colour rises from below.
- */
 export const DepthBackdrop = ({ scrollY, accentColor }: Props) => {
   const skyStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: -scrollY.value * STAR_PARALLAX }],
@@ -50,7 +45,6 @@ export const DepthBackdrop = ({ scrollY, accentColor }: Props) => {
       <Animated.View style={[StyleSheet.absoluteFill, skyStyle]} pointerEvents="none">
         <StarFieldOverlay />
       </Animated.View>
-
       <Animated.View style={[StyleSheet.absoluteFill, veilStyle]} pointerEvents="none">
         <LinearGradient
           colors={['rgba(5, 4, 9, 0.3)', 'rgba(5, 4, 9, 0.8)', '#050409']}
@@ -58,7 +52,6 @@ export const DepthBackdrop = ({ scrollY, accentColor }: Props) => {
           style={StyleSheet.absoluteFill}
         />
       </Animated.View>
-
       <Animated.View style={[styles.glow, glowStyle]} pointerEvents="none">
         <LinearGradient
           colors={[`${accentColor}00`, `${accentColor}1A`]}

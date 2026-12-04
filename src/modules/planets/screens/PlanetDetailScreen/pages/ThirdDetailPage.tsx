@@ -15,7 +15,6 @@ interface ThirdDetailPageProps {
 }
 
 export const ThirdDetailPage = ({ planet, scrollY }: ThirdDetailPageProps) => {
-  // The planet surfaces slowly from the dark while the card rises over it.
   const heroReveal = useScrollReveal(scrollY, PAGE_INDEX, { depth: 0.5, shrink: 0.12 });
   const cardReveal = useScrollReveal(scrollY, PAGE_INDEX, { depth: 1.8 });
 
@@ -58,11 +57,9 @@ export const ThirdDetailPage = ({ planet, scrollY }: ThirdDetailPageProps) => {
           <Text style={styles.toastText}>{toastMessage}</Text>
         </Animated.View>
       )}
-
       <Animated.View style={[styles.heroWrapper, heroReveal]} pointerEvents="none">
         <Image source={planet.image} style={styles.heroImage} resizeMode="contain" />
       </Animated.View>
-
       <Animated.View
         style={[styles.infoCard, { borderColor: `${planet.accentColor}33` }, cardReveal]}
       >
@@ -85,9 +82,7 @@ export const ThirdDetailPage = ({ planet, scrollY }: ThirdDetailPageProps) => {
             />
           </Pressable>
         </View>
-
         <Text style={styles.descriptionText}>{planet.description}</Text>
-
         <View style={styles.gridContainer}>
           <View style={styles.gridItem}>
             <Text style={styles.gridValue}>{planet.metrics.distanceFromEarthKm}</Text>
@@ -104,7 +99,6 @@ export const ThirdDetailPage = ({ planet, scrollY }: ThirdDetailPageProps) => {
             <Text style={styles.gridLabel}>Densidad</Text>
           </View>
         </View>
-
         <View style={[styles.factBox, { borderLeftColor: planet.accentColor }]}>
           <Text style={[styles.factTitle, { color: planet.accentColor }]}>¿SABÍAS QUE?</Text>
           <Text style={styles.factBody}>{planet.exploration.curiosityFact}</Text>

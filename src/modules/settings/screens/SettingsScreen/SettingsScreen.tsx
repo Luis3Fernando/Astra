@@ -53,7 +53,6 @@ export const SettingsScreen = () => {
 
   const handleToggleHaptics = (newValue: boolean) => {
     setHapticsEnabled(newValue);
-    // Let the user feel what they just turned on.
     if (newValue) haptics.tap();
   };
 
@@ -69,7 +68,6 @@ export const SettingsScreen = () => {
       <View style={styles.header}>
         <Text style={[styles.headerTitle, { color: activeAccent }]}>AJUSTES</Text>
       </View>
-
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
@@ -91,9 +89,7 @@ export const SettingsScreen = () => {
                 thumbColor={COLORS.textPrimary}
               />
             </View>
-
             <View style={styles.rowDivider} />
-
             <View style={styles.rowItem}>
               <View style={styles.rowLeft}>
                 <View style={styles.iconBox}>
@@ -108,9 +104,7 @@ export const SettingsScreen = () => {
                 thumbColor={COLORS.textPrimary}
               />
             </View>
-
             <View style={styles.rowDivider} />
-
             <Pressable style={styles.rowItem} onPress={() => setIsModalVisible(true)}>
               <View style={styles.rowLeft}>
                 <View style={styles.iconBox}>
@@ -124,7 +118,6 @@ export const SettingsScreen = () => {
             </Pressable>
           </View>
         </View>
-
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>SOPORTE Y FEEDBACK</Text>
           <View style={styles.groupCard}>
@@ -137,9 +130,7 @@ export const SettingsScreen = () => {
               </View>
               <Feather name="external-link" size={16} color={COLORS.textMuted} />
             </Pressable>
-
             <View style={styles.rowDivider} />
-
             <Pressable style={styles.rowItem} onPress={openEmailContact}>
               <View style={styles.rowLeft}>
                 <View style={styles.iconBox}>
@@ -151,7 +142,6 @@ export const SettingsScreen = () => {
             </Pressable>
           </View>
         </View>
-
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>SISTEMA</Text>
           <View style={styles.groupCard}>
@@ -164,9 +154,7 @@ export const SettingsScreen = () => {
               </View>
               <Feather name="chevron-right" size={18} color={COLORS.textMuted} />
             </Pressable>
-
             <View style={styles.rowDivider} />
-
             <View style={styles.rowItem}>
               <View style={styles.rowLeft}>
                 <View style={styles.iconBox}>
@@ -179,7 +167,6 @@ export const SettingsScreen = () => {
           </View>
         </View>
       </ScrollView>
-
       {toastMessage && (
         <Animated.View
           entering={FadeInDown.duration(200)}
@@ -190,7 +177,6 @@ export const SettingsScreen = () => {
           <Text style={styles.toastText}>{toastMessage}</Text>
         </Animated.View>
       )}
-
       <ConfirmResetModal
         visible={isModalVisible}
         onClose={() => setIsModalVisible(false)}

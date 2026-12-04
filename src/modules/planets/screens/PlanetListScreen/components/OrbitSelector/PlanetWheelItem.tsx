@@ -71,7 +71,6 @@ const PlanetWheelItemComponent = ({ planet, index, scrollY, floatPhase, onPress 
       [0, 1, 0],
       Extrapolation.CLAMP
     );
-    // Only the centred planet drifts; neighbours stay still while they fade in.
     const drift = (floatPhase.value - 0.5) * 2 * FLOAT_DISTANCE * focus;
     return {
       opacity: focus,

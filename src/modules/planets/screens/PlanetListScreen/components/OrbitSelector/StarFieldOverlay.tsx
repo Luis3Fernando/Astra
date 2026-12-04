@@ -49,8 +49,6 @@ const TwinkleStar = ({ star }: { star: StarData }) => {
     );
   }, [star, opacity]);
 
-  // Plain views animate opacity natively; animated SVG props would force the
-  // whole <Svg> to redraw every frame, competing with the wheel scroll.
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,
   }));

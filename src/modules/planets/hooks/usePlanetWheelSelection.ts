@@ -18,11 +18,6 @@ interface Params {
   onSelectionSettled: (index: number) => void;
 }
 
-/**
- * Drives the planet wheel entirely on the UI thread. The active index is
- * tracked in a shared value and only reported to JS once the wheel settles,
- * so fast flings never trigger React renders or persisted store writes.
- */
 export const usePlanetWheelSelection = ({
   itemCount,
   itemHeight,
@@ -47,8 +42,8 @@ export const usePlanetWheelSelection = ({
     };
   }, [floatPhase]);
 
-  // Runs once per planet crossed (not per frame): a selection tick right
-  // away, and the store commit once the wheel comes to rest.
+  
+  
   const handleIndexChange = useCallback((index: number) => {
     haptics.selection();
     if (settleTimerRef.current) clearTimeout(settleTimerRef.current);

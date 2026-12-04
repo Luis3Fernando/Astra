@@ -44,9 +44,6 @@ export const PlanetListScreen = () => {
   const setCustomAccent = useThemeStore((state) => state.setCustomAccent);
   const setLastSelectedPlanetId = useUserConfigStore((state) => state.setLastSelectedPlanetId);
 
-  // Read once: the stored selection only decides where the wheel starts.
-  // Subscribing to it would re-run the restore effect on every selection
-  // and yank the list back while the user is still scrolling.
   const initialIndexRef = useRef<number | null>(null);
   if (initialIndexRef.current === null && planets.length) {
     const storedId = useUserConfigStore.getState().lastSelectedPlanetId;
@@ -93,8 +90,6 @@ export const PlanetListScreen = () => {
     return () => clearTimeout(timer);
   }, [planets, initialIndex, syncToIndex, commitSelection]);
 
-  // The title follows the wheel frame by frame on the UI thread, blending
-  // between neighbouring planet colours instead of jumping when state commits.
   const accentStops = useMemo(
     () => ({
       input: planets.map((_, i) => i * ITEM_HEIGHT),
@@ -142,12 +137,10 @@ export const PlanetListScreen = () => {
   return (
     <View style={styles.container}>
       <StarFieldOverlay />
-
       <Animated.View style={styles.header} entering={ENTERING.header}>
         <Text style={styles.subtitle}>SISTEMA SOLAR</Text>
         <Animated.Text style={[styles.title, titleColorStyle]}>PLANETAS</Animated.Text>
       </Animated.View>
-
       <Animated.View style={styles.list} entering={ENTERING.content}>
         <Animated.FlatList
           ref={listRef}

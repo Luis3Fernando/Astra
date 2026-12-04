@@ -14,8 +14,6 @@ export const styles = StyleSheet.create({
     position: 'relative',
     overflow: 'hidden',
   },
-  // Fills the space between the header and the card, so the planet always
-  // shows whole and sits right above the card on any screen height.
   heroWrapper: {
     flex: 1,
     minHeight: 0,

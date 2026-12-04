@@ -19,7 +19,6 @@ interface DotProps {
 
 const Dot = ({ index, scrollY, accentColor }: DotProps) => {
   const style = useAnimatedStyle(() => {
-    // 1 when this page is centred, easing to 0 as it scrolls a page away.
     const focus = Math.max(0, 1 - Math.abs(scrollY.value / PAGE_HEIGHT - index));
     return {
       height: DOT_SIZE + (ACTIVE_DOT_HEIGHT - DOT_SIZE) * focus,
@@ -36,7 +35,6 @@ interface Props {
   accentColor: string;
 }
 
-/** Vertical page dots that stretch and recolour with the finger. */
 export const PageIndicator = ({ pageCount, scrollY, accentColor }: Props) => (
   <View style={styles.container} pointerEvents="none">
     {Array.from({ length: pageCount }, (_, index) => (

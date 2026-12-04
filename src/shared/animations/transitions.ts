@@ -22,7 +22,6 @@ export const TIMINGS = {
 const PLANET_RISE_DELAY = 120;
 const PLANET_RISE_DURATION = 1000;
 
-/** The planet rises gently from the horizon while it fades in. */
 const planetRise: EntryExitAnimationFunction = () => {
   'worklet';
   const rise = { duration: PLANET_RISE_DURATION, easing: Easing.out(Easing.cubic) };
@@ -47,7 +46,6 @@ export const ENTERING = {
   overlay: FadeIn.duration(220),
 } as const;
 
-/** Content blocks that settle into place one after another. */
 export const staggeredEntrance = (order: number) =>
   FadeInDown.duration(520)
     .delay(120 + order * 90)

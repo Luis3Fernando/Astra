@@ -62,7 +62,6 @@ export const useUserConfigStore = create<UserConfigState>()(
       name: 'astra-user-config',
       storage: createJSONStorage(() => AsyncStorage),
       version: 1,
-      // v1 replaced the unused sound effects toggle with haptics.
       migrate: (persistedState, version) => {
         const state = persistedState as Record<string, unknown>;
         if (version < 1) {

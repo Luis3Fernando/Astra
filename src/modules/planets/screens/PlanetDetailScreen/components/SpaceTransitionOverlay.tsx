@@ -24,7 +24,6 @@ export const SpaceTransitionOverlay = ({ accentColor, targetPlanetName }: Props)
   const textOpacity = useSharedValue(0);
 
   useEffect(() => {
-    // The text stays until the overlay itself fades out on unmount.
     textOpacity.value = withTiming(1, { duration: 300 });
 
     rocketY.value = withTiming(-140, {
@@ -61,7 +60,6 @@ export const SpaceTransitionOverlay = ({ accentColor, targetPlanetName }: Props)
           DESTINO: {targetPlanetName.toUpperCase()}
         </Text>
       </Animated.View>
-
       <Animated.View style={[styles.rocketContainer, animatedRocketStyle]}>
         <View style={styles.rocketIconWrapper}>
           <Ionicons name="rocket" size={54} color={accentColor} />

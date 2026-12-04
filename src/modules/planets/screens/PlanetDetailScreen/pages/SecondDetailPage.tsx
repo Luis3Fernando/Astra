@@ -14,7 +14,6 @@ interface SecondDetailPageProps {
 }
 
 export const SecondDetailPage = ({ planet, scrollY }: SecondDetailPageProps) => {
-  // Increasing depth top to bottom: the blocks settle one after another.
   const headingReveal = useScrollReveal(scrollY, PAGE_INDEX, { depth: 1 });
   const planetReveal = useScrollReveal(scrollY, PAGE_INDEX, { depth: 0.6, shrink: 0.18, rotate: 12 });
   const metricsReveal = useScrollReveal(scrollY, PAGE_INDEX, { depth: 1.6 });
@@ -34,35 +33,28 @@ export const SecondDetailPage = ({ planet, scrollY }: SecondDetailPageProps) => 
           ÓRBITA #{planet.orderFromSun} • {planet.metrics.planetType.toUpperCase()}
         </Text>
       </Animated.View>
-
       <Animated.View style={[styles.planetPreviewArea, planetReveal]}>
         <Image source={planet.image} style={styles.planetImg} resizeMode="contain" />
       </Animated.View>
-
       <Animated.View style={[styles.metricsRow, metricsReveal]}>
         <View style={styles.metricCol}>
           <Text style={styles.metricLabel}>Radio medio</Text>
           <Text style={styles.metricValue}>{planet.metrics.radiusKm.toLocaleString()}</Text>
           <Text style={[styles.metricUnit, { color: planet.accentColor }]}>KM</Text>
         </View>
-
         <View style={styles.divider} />
-
         <View style={styles.metricCol}>
           <Text style={styles.metricLabel}>Distancia Sol</Text>
           <Text style={styles.metricValue}>{planet.metrics.distanceFromSunKm}</Text>
           <Text style={[styles.metricUnit, { color: planet.accentColor }]}>KM</Text>
         </View>
-
         <View style={styles.divider} />
-
         <View style={styles.metricCol}>
           <Text style={styles.metricLabel}>Rotación día</Text>
           <Text style={styles.metricValue}>{planet.metrics.rotationPeriodHours}</Text>
           <Text style={[styles.metricUnit, { color: planet.accentColor }]}>HORAS</Text>
         </View>
       </Animated.View>
-
       <Animated.View
         style={[styles.moonsCard, { borderColor: `${planet.accentColor}33` }, moonsReveal]}
       >

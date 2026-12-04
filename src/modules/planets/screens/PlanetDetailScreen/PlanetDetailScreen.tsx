@@ -25,8 +25,6 @@ import { useUserConfigStore } from '@/core/state/useUserConfigStore';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
-// Hyperjump timeline: the planet is swapped under the opaque overlay once the
-// rocket has left the screen, then the overlay fades out over the new planet.
 const SWAP_PLANET_AT_MS = 1100;
 const MIN_TRANSITION_MS = 1200;
 const PAGE_COUNT = 3;
@@ -73,15 +71,12 @@ export const PlanetDetailScreen = () => {
     return () => timers.forEach(clearTimeout);
   }, []);
 
-  // Every scroll-linked animation on this screen reads this one value on the
-  // UI thread; React never re-renders while the user scrolls.
   const handleScroll = useAnimatedScrollHandler({
     onScroll: (event) => {
       scrollY.value = event.contentOffset.y;
     },
   });
 
-  // A light tick each time the user moves into another section.
   const tickSectionChange = haptics.selection;
   useAnimatedReaction(
     () => Math.round(scrollY.value / SCREEN_HEIGHT),
@@ -99,8 +94,6 @@ export const PlanetDetailScreen = () => {
     setHasMinTransitionElapsed(false);
     setTransitionTarget(targetPlanet);
 
-    // Updating the param keeps this screen mounted, so no Stack animation can
-    // flash the previous planet; the content swaps while it is still covered.
     transitionTimersRef.current.push(
       setTimeout(() => router.setParams({ id: targetPlanet.id }), SWAP_PLANET_AT_MS),
       setTimeout(() => setHasMinTransitionElapsed(true), MIN_TRANSITION_MS)
@@ -136,14 +129,12 @@ export const PlanetDetailScreen = () => {
   return (
     <View style={styles.container}>
       <DepthBackdrop scrollY={scrollY} accentColor={planet.accentColor} />
-
       {transitionTarget && (
         <SpaceTransitionOverlay
           accentColor={transitionTarget.accentColor}
           targetPlanetName={transitionTarget.name}
         />
       )}
-
       <DetailHeader
         onBack={() => router.back()}
         onPrev={handlePrevPlanet}
@@ -152,7 +143,6 @@ export const PlanetDetailScreen = () => {
         title={planet.name.toUpperCase()}
         disabled={isTransitioning}
       />
-
       <Animated.ScrollView
         ref={scrollRef}
         pagingEnabled
@@ -163,8 +153,6 @@ export const PlanetDetailScreen = () => {
         scrollEventThrottle={16}
         style={styles.scrollArea}
       >
-        {/* Keyed by planet so each arrival replays the entrance animations
-            and no page state leaks from the previous planet. */}
         <FirstDetailPage
           key={`first-${planet.id}`}
           planet={planet}
@@ -174,7 +162,6 @@ export const PlanetDetailScreen = () => {
         <SecondDetailPage key={`second-${planet.id}`} planet={planet} scrollY={scrollY} />
         <ThirdDetailPage key={`third-${planet.id}`} planet={planet} scrollY={scrollY} />
       </Animated.ScrollView>
-
       <PageIndicator pageCount={PAGE_COUNT} scrollY={scrollY} accentColor={planet.accentColor} />
     </View>
   );

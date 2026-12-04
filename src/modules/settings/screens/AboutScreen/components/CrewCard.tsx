@@ -1,5 +1,5 @@
-import React, { ReactNode, useCallback } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback } from 'react';
+import { Image, ImageSourcePropType, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { COLORS } from '@/core/theme/colors';
@@ -52,30 +52,52 @@ const CrewLinkButton = ({ link, onOpen }: CrewLinkButtonProps) => {
   );
 };
 
-interface Props {
+export type CrewAvatar =
+  | { kind: 'initials'; value: string }
+  | { kind: 'image'; source: ImageSourcePropType };
+
+export interface CrewMember {
+  id: string;
   role: string;
   name: string;
   description: string;
-  avatar: ReactNode;
-  accentColor: string;
+  avatar: CrewAvatar;
   links: CrewLink[];
+}
+
+interface CrewAvatarViewProps {
+  avatar: CrewAvatar;
+  accentColor: string;
+}
+
+const CrewAvatarView = ({ avatar, accentColor }: CrewAvatarViewProps) =>
+  avatar.kind === 'initials' ? (
+    <Text style={[styles.initials, { color: accentColor }]}>{avatar.value}</Text>
+  ) : (
+    <Image source={avatar.source} style={styles.avatarImage} resizeMode="contain" />
+  );
+
+interface Props {
+  member: CrewMember;
+  accentColor: string;
   onOpenLink: (url: string) => void;
 }
 
-/** A credit card for a person or partner behind the app. */
-export const CrewCard = ({ role, name, description, avatar, accentColor, links, onOpenLink }: Props) => (
+export const CrewCard = ({ member, accentColor, onOpenLink }: Props) => (
   <View style={styles.card}>
     <View style={[styles.accentLine, { backgroundColor: accentColor }]} />
     <View style={styles.identityRow}>
-      <View style={[styles.avatar, { borderColor: `${accentColor}55` }]}>{avatar}</View>
+      <View style={[styles.avatar, { borderColor: `${accentColor}55` }]}>
+        <CrewAvatarView avatar={member.avatar} accentColor={accentColor} />
+      </View>
       <View style={styles.identityText}>
-        <Text style={[styles.role, { color: accentColor }]}>{role}</Text>
-        <Text style={styles.name}>{name}</Text>
-        <Text style={styles.description}>{description}</Text>
+        <Text style={[styles.role, { color: accentColor }]}>{member.role}</Text>
+        <Text style={styles.name}>{member.name}</Text>
+        <Text style={styles.description}>{member.description}</Text>
       </View>
     </View>
     <View style={styles.linksRow}>
-      {links.map((link) => (
+      {member.links.map((link) => (
         <CrewLinkButton key={link.url} link={link} onOpen={onOpenLink} />
       ))}
     </View>
@@ -114,6 +136,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
+  },
+  initials: {
+    fontFamily: FONTS.bold,
+    fontSize: 18,
+    letterSpacing: 1,
+  },
+  avatarImage: {
+    width: 34,
+    height: 34,
   },
   identityText: {
     flex: 1,

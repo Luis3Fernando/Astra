@@ -40,7 +40,6 @@ const createFlight = (id: number): Flight => {
   };
 };
 
-/** A quick streak across the sky every so often. Hidden between flights. */
 export const ShootingStar = () => {
   const [flight, setFlight] = useState<Flight | null>(null);
   const progress = useSharedValue(0);
@@ -128,7 +127,6 @@ const styles = StyleSheet.create({
     height: 1.5,
     borderRadius: 1,
     justifyContent: 'center',
-    // Scale the tail from its head so the streak grows backwards.
     transformOrigin: 'right',
   },
   head: {

@@ -38,7 +38,6 @@ const MilkyWay = ({ band }: { band: MilkyWayBand }) => (
 );
 
 const Sun = ({ sun }: { sun: DistantSun }) => {
-  // Two faint lens-flare ghosts along the line towards the screen centre.
   const dx = SESSION_BACKDROP.width / 2 - sun.x;
   const dy = SESSION_BACKDROP.height / 2 - sun.y;
   return (
@@ -64,8 +63,6 @@ const Nebula = ({ cloud, index }: { cloud: NebulaCloud; index: number }) => (
   </G>
 );
 
-// Just a touch brighter than the surrounding stars: recognisable if you look
-// for it, never drawn or labelled.
 const ConstellationStar = ({ star, scale }: { star: CrossStar; scale: number }) => (
   <G>
     <Circle cx={star.x * scale} cy={star.y * scale} r={star.size * 2} fill={star.color} opacity={0.08} />
@@ -100,13 +97,8 @@ const Crux = ({ cross }: { cross: SouthernCross }) => {
   );
 };
 
-/**
- * The static layer of the sky. It draws once per mount and never animates,
- * so it adds no per-frame cost while the screens above it scroll.
- */
 const SpaceSceneComponent = () => {
   const { variant, width, height } = SESSION_BACKDROP;
-
   return (
     <Svg width={width} height={height} style={StyleSheet.absoluteFill} pointerEvents="none">
       <Defs>
@@ -137,7 +129,6 @@ const SpaceSceneComponent = () => {
           </RadialGradient>
         ))}
       </Defs>
-
       {variant.milkyWay && <MilkyWay band={variant.milkyWay} />}
       {variant.nebulae.map((cloud, i) => (
         <Nebula key={i} cloud={cloud} index={i} />

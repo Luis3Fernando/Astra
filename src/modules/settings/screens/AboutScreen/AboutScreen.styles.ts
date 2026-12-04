@@ -49,7 +49,6 @@ export const styles = StyleSheet.create({
     color: COLORS.textPrimary,
     letterSpacing: 10,
     marginTop: 2,
-    // Letter spacing also pads the last letter; nudge to keep it centred.
     marginLeft: 10,
   },
   appTagline: {
@@ -85,13 +84,6 @@ export const styles = StyleSheet.create({
   section: {
     gap: 10,
   },
-  sectionLabel: {
-    fontFamily: FONTS.semiBold,
-    fontSize: 10,
-    color: COLORS.textMuted,
-    letterSpacing: 3,
-    marginLeft: 4,
-  },
   missionCard: {
     flexDirection: 'row',
     gap: 14,
@@ -109,24 +101,10 @@ export const styles = StyleSheet.create({
     lineHeight: 20,
     color: COLORS.textSecondary,
   },
-  initials: {
-    fontFamily: FONTS.bold,
-    fontSize: 18,
-    letterSpacing: 1,
-  },
-  partnerLogo: {
-    width: 34,
-    height: 34,
-  },
   footer: {
     alignItems: 'center',
     gap: 4,
     marginTop: 6,
-  },
-  footerText: {
-    fontFamily: FONTS.regular,
-    fontSize: 11,
-    color: COLORS.textMuted,
   },
   footerCopy: {
     fontFamily: FONTS.semiBold,

@@ -28,8 +28,6 @@ interface FirstDetailPageProps {
 export const FirstDetailPage = ({ planet, scrollY, onNextPage }: FirstDetailPageProps) => {
   const bounceY = useSharedValue(0);
 
-  // Leaving this page, the title lifts away quickly while the planet lags
-  // behind and shrinks, as if the camera were diving past it.
   const titleReveal = useScrollReveal(scrollY, PAGE_INDEX, { depth: 1.4 });
   const planetReveal = useScrollReveal(scrollY, PAGE_INDEX, { depth: -2.2, shrink: 0.12 });
   const cardReveal = useScrollReveal(scrollY, PAGE_INDEX, { depth: 0.8 });
