@@ -9,6 +9,7 @@ import Animated, {
   withDelay,
   Easing,
 } from 'react-native-reanimated';
+import { SpaceBackdrop } from '@/shared/components/space_backdrop/SpaceBackdrop';
 
 const { width, height } = Dimensions.get('window');
 const STAR_COLORS = ['#FFFFFF', '#FFD8A8', '#67E8F9', '#F472B6'];
@@ -97,6 +98,7 @@ export const StarFieldOverlay = () => {
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <SpaceBackdrop />
       {stars.map((star) => (
         <TwinkleStar key={star.id} star={star} />
       ))}

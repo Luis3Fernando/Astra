@@ -1,13 +1,24 @@
 import React, { useState, useRef } from 'react';
 import { View, Text, Image, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, type SharedValue } from 'react-native-reanimated';
 import { Planet } from '@/core/types/planet.types';
 import { useUserConfigStore } from '@/core/state/useUserConfigStore';
+import { useScrollReveal } from '@/shared/animations/useScrollReveal';
 import { styles } from './ThirdDetailPage.styles';
 
-export const ThirdDetailPage = ({ planet }: { planet: Planet }) => {
+const PAGE_INDEX = 2;
+
+interface ThirdDetailPageProps {
+  planet: Planet;
+  scrollY: SharedValue<number>;
+}
+
+export const ThirdDetailPage = ({ planet, scrollY }: ThirdDetailPageProps) => {
+  // The planet surfaces slowly from the dark while the card rises over it.
+  const heroReveal = useScrollReveal(scrollY, PAGE_INDEX, { depth: 0.5, shrink: 0.12 });
+  const cardReveal = useScrollReveal(scrollY, PAGE_INDEX, { depth: 1.8 });
+
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -48,16 +59,13 @@ export const ThirdDetailPage = ({ planet }: { planet: Planet }) => {
         </Animated.View>
       )}
 
-      <View style={styles.heroWrapper} pointerEvents="none">
+      <Animated.View style={[styles.heroWrapper, heroReveal]} pointerEvents="none">
         <Image source={planet.image} style={styles.heroImage} resizeMode="contain" />
-        <LinearGradient
-          colors={['transparent', 'rgba(11, 10, 16, 0.85)', '#0B0A10']}
-          locations={[0, 0.6, 1]}
-          style={styles.shadowGradient}
-        />
-      </View>
+      </Animated.View>
 
-      <View style={[styles.infoCard, { borderColor: `${planet.accentColor}33` }]}>
+      <Animated.View
+        style={[styles.infoCard, { borderColor: `${planet.accentColor}33` }, cardReveal]}
+      >
         <View style={styles.cardHeader}>
           <Text style={styles.planetTitle}>{planet.name}</Text>
           <Pressable
@@ -101,7 +109,7 @@ export const ThirdDetailPage = ({ planet }: { planet: Planet }) => {
           <Text style={[styles.factTitle, { color: planet.accentColor }]}>¿SABÍAS QUE?</Text>
           <Text style={styles.factBody}>{planet.exploration.curiosityFact}</Text>
         </View>
-      </View>
+      </Animated.View>
     </View>
   );
 };

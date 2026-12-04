@@ -20,6 +20,9 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     zIndex: 10,
   },
+  topInfoInner: {
+    alignItems: 'center',
+  },
   title: {
     fontFamily: FONTS.bold,
     fontSize: 36,
@@ -43,6 +46,12 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     zIndex: 1,
   },
+  planetFill: {
+    width: '100%',
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   planetImage: {
     width: '100%',
     height: '100%',
@@ -50,6 +59,8 @@ export const styles = StyleSheet.create({
   },
   bottomArea: {
     zIndex: 10,
+  },
+  bottomAreaInner: {
     gap: 12,
   },
   atmosphereCard: {

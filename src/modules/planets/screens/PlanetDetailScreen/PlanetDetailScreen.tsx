@@ -1,15 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  View,
-  StyleSheet,
-  ScrollView,
-  Dimensions,
-  ActivityIndicator,
-  NativeSyntheticEvent,
-  NativeScrollEvent,
-  type ScrollViewInstance,
-} from 'react-native';
+import { View, StyleSheet, Dimensions, ActivityIndicator } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import Animated, {
+  useAnimatedReaction,
+  useAnimatedRef,
+  useAnimatedScrollHandler,
+  useSharedValue,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { COLORS } from '@/core/theme/colors';
 import { useThemeStore, PlanetKey } from '@/core/state/useThemeStore';
 import { Planet } from '@/core/types/planet.types';
@@ -21,7 +19,8 @@ import { FirstDetailPage } from './pages/FirstDetailPage';
 import { SecondDetailPage } from './pages/SecondDetailPage';
 import { ThirdDetailPage } from './pages/ThirdDetailPage';
 import { SpaceTransitionOverlay } from './components/SpaceTransitionOverlay';
-import { StarFieldOverlay } from '../PlanetListScreen/components/OrbitSelector/StarFieldOverlay';
+import { DepthBackdrop } from './components/DepthBackdrop';
+import { PageIndicator } from './components/PageIndicator';
 import { useUserConfigStore } from '@/core/state/useUserConfigStore';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
@@ -30,6 +29,7 @@ const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 // rocket has left the screen, then the overlay fades out over the new planet.
 const SWAP_PLANET_AT_MS = 1100;
 const MIN_TRANSITION_MS = 1200;
+const PAGE_COUNT = 3;
 
 export const PlanetDetailScreen = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -37,8 +37,8 @@ export const PlanetDetailScreen = () => {
   const { planets } = usePlanets();
   const { planet, isLoading } = usePlanetDetail(id);
 
-  const scrollRef = useRef<ScrollViewInstance>(null);
-  const [activePageIndex, setActivePageIndex] = useState(0);
+  const scrollRef = useAnimatedRef<Animated.ScrollView>();
+  const scrollY = useSharedValue(0);
   const [transitionTarget, setTransitionTarget] = useState<Planet | null>(null);
   const [hasMinTransitionElapsed, setHasMinTransitionElapsed] = useState(false);
   const transitionTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -57,9 +57,9 @@ export const PlanetDetailScreen = () => {
         setCustomAccent(planet.accentColor);
       }
       scrollRef.current?.scrollTo({ y: 0, animated: false });
-      setActivePageIndex(0);
+      scrollY.value = 0;
     }
-  }, [planet, setPlanetTheme, setCustomAccent, setLastSelectedPlanetId]);
+  }, [planet, setPlanetTheme, setCustomAccent, setLastSelectedPlanetId, scrollRef, scrollY]);
 
   useEffect(() => {
     if (transitionTarget && hasMinTransitionElapsed && planet?.id === transitionTarget.id) {
@@ -73,13 +73,24 @@ export const PlanetDetailScreen = () => {
     return () => timers.forEach(clearTimeout);
   }, []);
 
-  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const offsetY = event.nativeEvent.contentOffset.y;
-    const page = Math.round(offsetY / SCREEN_HEIGHT);
-    if (page !== activePageIndex) {
-      setActivePageIndex(page);
+  // Every scroll-linked animation on this screen reads this one value on the
+  // UI thread; React never re-renders while the user scrolls.
+  const handleScroll = useAnimatedScrollHandler({
+    onScroll: (event) => {
+      scrollY.value = event.contentOffset.y;
+    },
+  });
+
+  // A light tick each time the user moves into another section.
+  const tickSectionChange = haptics.selection;
+  useAnimatedReaction(
+    () => Math.round(scrollY.value / SCREEN_HEIGHT),
+    (page, previousPage) => {
+      if (previousPage !== null && page !== previousPage) {
+        scheduleOnRN(tickSectionChange);
+      }
     }
-  };
+  );
 
   const navigateToPlanetByIndex = (nextIndex: number) => {
     if (!planets.length || isTransitioning) return;
@@ -124,7 +135,7 @@ export const PlanetDetailScreen = () => {
 
   return (
     <View style={styles.container}>
-      <StarFieldOverlay />
+      <DepthBackdrop scrollY={scrollY} accentColor={planet.accentColor} />
 
       {transitionTarget && (
         <SpaceTransitionOverlay
@@ -142,7 +153,7 @@ export const PlanetDetailScreen = () => {
         disabled={isTransitioning}
       />
 
-      <ScrollView
+      <Animated.ScrollView
         ref={scrollRef}
         pagingEnabled
         showsVerticalScrollIndicator={false}
@@ -154,25 +165,17 @@ export const PlanetDetailScreen = () => {
       >
         {/* Keyed by planet so each arrival replays the entrance animations
             and no page state leaks from the previous planet. */}
-        <FirstDetailPage key={`first-${planet.id}`} planet={planet} onNextPage={scrollToSecondPage} />
-        <SecondDetailPage key={`second-${planet.id}`} planet={planet} />
-        <ThirdDetailPage key={`third-${planet.id}`} planet={planet} />
-      </ScrollView>
+        <FirstDetailPage
+          key={`first-${planet.id}`}
+          planet={planet}
+          scrollY={scrollY}
+          onNextPage={scrollToSecondPage}
+        />
+        <SecondDetailPage key={`second-${planet.id}`} planet={planet} scrollY={scrollY} />
+        <ThirdDetailPage key={`third-${planet.id}`} planet={planet} scrollY={scrollY} />
+      </Animated.ScrollView>
 
-      <View style={styles.pageIndicatorContainer}>
-        {[0, 1, 2].map((idx) => (
-          <View
-            key={idx}
-            style={[
-              styles.dot,
-              idx === activePageIndex && {
-                backgroundColor: planet.accentColor,
-                height: 18,
-              },
-            ]}
-          />
-        ))}
-      </View>
+      <PageIndicator pageCount={PAGE_COUNT} scrollY={scrollY} accentColor={planet.accentColor} />
     </View>
   );
 };
@@ -190,19 +193,5 @@ const styles = StyleSheet.create({
   },
   scrollArea: {
     flex: 1,
-  },
-  pageIndicatorContainer: {
-    position: 'absolute',
-    right: 12,
-    top: '45%',
-    zIndex: 25,
-    gap: 6,
-    alignItems: 'center',
-  },
-  dot: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: 'rgba(255, 255, 255, 0.25)',
   },
 });
