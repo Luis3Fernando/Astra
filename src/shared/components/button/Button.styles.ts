@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { COLORS } from '@/core/theme/colors';
+import { FONTS } from '@/core/theme/typography';
 import { BORDER_RADIUS } from '@/core/constants/layout.constants';
 
 export const styles = StyleSheet.create({
@@ -25,13 +26,13 @@ export const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   weight_regular: {
-    fontFamily: 'SpaceGrotesk-Regular',
+    fontFamily: FONTS.regular,
   },
   weight_semiBold: {
-    fontFamily: 'SpaceGrotesk-SemiBold',
+    fontFamily: FONTS.semiBold,
   },
   weight_bold: {
-    fontFamily: 'SpaceGrotesk-Bold',
+    fontFamily: FONTS.bold,
   },
   variant_primary: {
     backgroundColor: COLORS.primary,

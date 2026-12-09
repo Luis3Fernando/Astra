@@ -13,13 +13,6 @@ export const styles = StyleSheet.create({
   header: {
     marginBottom: 28,
   },
-  headerSubtitle: {
-    fontFamily: FONTS.semiBold,
-    fontSize: 10,
-    color: COLORS.textMuted,
-    letterSpacing: 3,
-    marginBottom: 4,
-  },
   headerTitle: {
     fontFamily: FONTS.bold,
     fontSize: 28,
@@ -46,43 +39,10 @@ export const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.05)',
     overflow: 'hidden',
   },
-  rowItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    minHeight: 56,
-  },
   rowDivider: {
     height: 1,
     backgroundColor: 'rgba(255, 255, 255, 0.04)',
     marginHorizontal: 16,
-  },
-  rowLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    flex: 1,
-    marginRight: 10,
-  },
-  iconBox: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  rowLabel: {
-    fontFamily: FONTS.regular,
-    fontSize: 14,
-    color: COLORS.textPrimary,
-  },
-  rowRightValue: {
-    fontFamily: FONTS.regular,
-    fontSize: 12,
-    color: COLORS.textMuted,
   },
   toastContainer: {
     position: 'absolute',

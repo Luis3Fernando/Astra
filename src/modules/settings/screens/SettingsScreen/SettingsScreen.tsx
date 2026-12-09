@@ -1,15 +1,22 @@
-import React, { useState, useRef } from 'react';
-import { View, Text, ScrollView, Pressable, Switch } from 'react-native';
-import { Feather, Ionicons } from '@expo/vector-icons';
+import React, { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { View, Text, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
-import { COLORS } from '@/core/theme/colors';
 import { useThemeStore } from '@/core/state/useThemeStore';
 import { useUserConfigStore } from '@/core/state/useUserConfigStore';
 import { ConfirmResetModal } from '@/shared/components/modal/ConfirmResetModal';
 import { haptics } from '@/shared/feedback/haptics';
 import { useSettingsActions } from '../../hooks/useSettingsActions';
+import { SettingsRow } from './components/SettingsRow';
+import {
+  SETTINGS_SECTIONS,
+  type SettingsActionId,
+  type SettingsRowData,
+  type SettingsToggleId,
+} from './SettingsScreen.data';
 import { styles } from './SettingsScreen.styles';
+
+const TOAST_DURATION = 2200;
 
 export const SettingsScreen = () => {
   const router = useRouter();
@@ -23,44 +30,96 @@ export const SettingsScreen = () => {
   const favoritePlanetId = useUserConfigStore((state) => state.favoritePlanetId);
   const isHapticsEnabled = useUserConfigStore((state) => state.isHapticsEnabled);
   const setHapticsEnabled = useUserConfigStore((state) => state.setHapticsEnabled);
-  const startWithFavoritePlanet = useUserConfigStore(
-    (state) => state.startWithFavoritePlanet
-  );
+  const startWithFavoritePlanet = useUserConfigStore((state) => state.startWithFavoritePlanet);
   const setStartWithFavoritePlanet = useUserConfigStore(
     (state) => state.setStartWithFavoritePlanet
   );
   const resetAppCompletely = useUserConfigStore((state) => state.resetAppCompletely);
 
-  const { openEmailContact, openBuyMeACoffee, navigateToAbout } = useSettingsActions();
+  const { openEmailContact, openBuyMeACoffee, navigateToAbout, replayOnboarding } =
+    useSettingsActions();
 
-  const showToast = (message: string) => {
-    if (toastTimeoutRef.current) {
-      clearTimeout(toastTimeoutRef.current);
-    }
+  useEffect(
+    () => () => {
+      if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
+    },
+    []
+  );
+
+  const showToast = useCallback((message: string) => {
+    if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
     setToastMessage(message);
-    toastTimeoutRef.current = setTimeout(() => {
-      setToastMessage(null);
-    }, 2200);
-  };
+    toastTimeoutRef.current = setTimeout(() => setToastMessage(null), TOAST_DURATION);
+  }, []);
 
-  const handleToggleStartFavorite = (newValue: boolean) => {
-    if (newValue && !favoritePlanetId) {
-      showToast('Debes tener un planeta favorito seleccionado');
-      return;
-    }
-    setStartWithFavoritePlanet(newValue);
-  };
+  const handleToggleStartFavorite = useCallback(
+    (newValue: boolean) => {
+      if (newValue && !favoritePlanetId) {
+        showToast('Debes tener un planeta favorito seleccionado');
+        return;
+      }
+      setStartWithFavoritePlanet(newValue);
+    },
+    [favoritePlanetId, setStartWithFavoritePlanet, showToast]
+  );
 
-  const handleToggleHaptics = (newValue: boolean) => {
-    setHapticsEnabled(newValue);
-    if (newValue) haptics.tap();
-  };
+  const handleToggleHaptics = useCallback(
+    (newValue: boolean) => {
+      setHapticsEnabled(newValue);
+      if (newValue) haptics.tap();
+    },
+    [setHapticsEnabled]
+  );
 
-  const handleConfirmReset = () => {
+  const openResetModal = useCallback(() => setIsModalVisible(true), []);
+  const closeResetModal = useCallback(() => setIsModalVisible(false), []);
+
+  const handleConfirmReset = useCallback(() => {
     setIsModalVisible(false);
     resetAppCompletely();
     resetTheme();
     router.replace('/');
+  }, [resetAppCompletely, resetTheme, router]);
+
+  const toggleValues: Record<SettingsToggleId, boolean> = {
+    startWithFavoritePlanet,
+    haptics: isHapticsEnabled,
+  };
+
+  const toggleHandlers = useMemo<Record<SettingsToggleId, (value: boolean) => void>>(
+    () => ({
+      startWithFavoritePlanet: handleToggleStartFavorite,
+      haptics: handleToggleHaptics,
+    }),
+    [handleToggleHaptics, handleToggleStartFavorite]
+  );
+
+  const actionHandlers = useMemo<Record<SettingsActionId, () => void>>(
+    () => ({
+      resetApp: openResetModal,
+      buyMeACoffee: openBuyMeACoffee,
+      contactDeveloper: openEmailContact,
+      replayOnboarding,
+      about: navigateToAbout,
+    }),
+    [navigateToAbout, openBuyMeACoffee, openEmailContact, openResetModal, replayOnboarding]
+  );
+
+  const renderRow = (row: SettingsRowData) => {
+    if (row.kind === 'toggle') {
+      return (
+        <SettingsRow
+          row={row}
+          accentColor={activeAccent}
+          isToggleOn={toggleValues[row.toggle]}
+          onToggle={toggleHandlers[row.toggle]}
+        />
+      );
+    }
+    if (row.kind === 'action') {
+      return <SettingsRow row={row} accentColor={activeAccent} onPress={actionHandlers[row.action]} />;
+    }
+    return <SettingsRow row={row} accentColor={activeAccent} />;
   };
 
   return (
@@ -68,104 +127,20 @@ export const SettingsScreen = () => {
       <View style={styles.header}>
         <Text style={[styles.headerTitle, { color: activeAccent }]}>AJUSTES</Text>
       </View>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
-      >
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>PREFERENCIAS</Text>
-          <View style={styles.groupCard}>
-            <View style={styles.rowItem}>
-              <View style={styles.rowLeft}>
-                <View style={styles.iconBox}>
-                  <Feather name="star" size={17} color={activeAccent} />
-                </View>
-                <Text style={styles.rowLabel}>Iniciar con planeta favorito</Text>
-              </View>
-              <Switch
-                value={startWithFavoritePlanet}
-                onValueChange={handleToggleStartFavorite}
-                trackColor={{ false: 'rgba(255, 255, 255, 0.1)', true: activeAccent }}
-                thumbColor={COLORS.textPrimary}
-              />
-            </View>
-            <View style={styles.rowDivider} />
-            <View style={styles.rowItem}>
-              <View style={styles.rowLeft}>
-                <View style={styles.iconBox}>
-                  <Feather name="smartphone" size={17} color={activeAccent} />
-                </View>
-                <Text style={styles.rowLabel}>Vibración</Text>
-              </View>
-              <Switch
-                value={isHapticsEnabled}
-                onValueChange={handleToggleHaptics}
-                trackColor={{ false: 'rgba(255, 255, 255, 0.1)', true: activeAccent }}
-                thumbColor={COLORS.textPrimary}
-              />
-            </View>
-            <View style={styles.rowDivider} />
-            <Pressable style={styles.rowItem} onPress={() => setIsModalVisible(true)}>
-              <View style={styles.rowLeft}>
-                <View style={styles.iconBox}>
-                  <Feather name="rotate-ccw" size={17} color={COLORS.error} />
-                </View>
-                <Text style={[styles.rowLabel, { color: COLORS.error }]}>
-                  Restablecer
-                </Text>
-              </View>
-              <Feather name="chevron-right" size={18} color={COLORS.textMuted} />
-            </Pressable>
-          </View>
-        </View>
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>SOPORTE Y FEEDBACK</Text>
-          <View style={styles.groupCard}>
-            <Pressable style={styles.rowItem} onPress={openBuyMeACoffee}>
-              <View style={styles.rowLeft}>
-                <View style={styles.iconBox}>
-                  <Feather name="coffee" size={17} color={activeAccent} />
-                </View>
-                <Text style={styles.rowLabel}>Invítame un café</Text>
-              </View>
-              <Feather name="external-link" size={16} color={COLORS.textMuted} />
-            </Pressable>
-            <View style={styles.rowDivider} />
-            <Pressable style={styles.rowItem} onPress={openEmailContact}>
-              <View style={styles.rowLeft}>
-                <View style={styles.iconBox}>
-                  <Feather name="mail" size={17} color={activeAccent} />
-                </View>
-                <Text style={styles.rowLabel}>Contactar al desarrollador</Text>
-              </View>
-              <Feather name="external-link" size={16} color={COLORS.textMuted} />
-            </Pressable>
-          </View>
-        </View>
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>SISTEMA</Text>
-          <View style={styles.groupCard}>
-            <Pressable style={styles.rowItem} onPress={navigateToAbout}>
-              <View style={styles.rowLeft}>
-                <View style={styles.iconBox}>
-                  <Ionicons name="information-circle-outline" size={18} color={activeAccent} />
-                </View>
-                <Text style={styles.rowLabel}>Acerca de Astra</Text>
-              </View>
-              <Feather name="chevron-right" size={18} color={COLORS.textMuted} />
-            </Pressable>
-            <View style={styles.rowDivider} />
-            <View style={styles.rowItem}>
-              <View style={styles.rowLeft}>
-                <View style={styles.iconBox}>
-                  <Feather name="code" size={17} color={COLORS.textMuted} />
-                </View>
-                <Text style={styles.rowLabel}>Versión</Text>
-              </View>
-              <Text style={styles.rowRightValue}>1.0.0 (2026)</Text>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        {SETTINGS_SECTIONS.map((section) => (
+          <View key={section.id} style={styles.section}>
+            <Text style={styles.sectionTitle}>{section.title}</Text>
+            <View style={styles.groupCard}>
+              {section.rows.map((row, index) => (
+                <Fragment key={row.id}>
+                  {index > 0 && <View style={styles.rowDivider} />}
+                  {renderRow(row)}
+                </Fragment>
+              ))}
             </View>
           </View>
-        </View>
+        ))}
       </ScrollView>
       {toastMessage && (
         <Animated.View
@@ -179,7 +154,7 @@ export const SettingsScreen = () => {
       )}
       <ConfirmResetModal
         visible={isModalVisible}
-        onClose={() => setIsModalVisible(false)}
+        onClose={closeResetModal}
         onConfirm={handleConfirmReset}
       />
     </View>
