@@ -33,6 +33,11 @@ export const styles = StyleSheet.create({
   body: {
     flex: 1,
   },
+  loader: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   timeline: {
     paddingTop: SPACING.lg,
     paddingBottom: SPACING.xl * 2,

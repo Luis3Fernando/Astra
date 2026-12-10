@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo } from 'react';
-import { Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import Animated from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SPACING } from '@/core/constants/layout.constants';
 import { useThemeStore } from '@/core/state/useThemeStore';
@@ -25,6 +25,7 @@ import { TIMELINE_COPY } from './TimelineScreen.data';
 import { TIMELINE_LAYOUT, styles } from './TimelineScreen.styles';
 
 const NO_PLANETS: PlanetLink[] = [];
+const LOADER_DELAY = 150;
 
 const computeLineGeometry = (entries: TimelineEntry[], offsets: RowOffsets): LineGeometry | null => {
   const first = offsets[entries[0]?.key];
@@ -43,7 +44,7 @@ export const TimelineScreen = () => {
   const router = useRouter();
   const accentColor = useThemeStore((state) => state.activeAccent);
 
-  const { milestones, planetsById } = useMilestones();
+  const { milestones, planetsById, isLoading } = useMilestones();
   const { entries, sections } = useTimelineEntries(milestones);
   const {
     scrollRef,
@@ -123,34 +124,40 @@ export const TimelineScreen = () => {
       <Animated.View style={[styles.header, { paddingTop: insets.top + SPACING.md }]} entering={ENTERING.header}>
         <Text style={[styles.title, { color: accentColor }]}>{TIMELINE_COPY.title}</Text>
       </Animated.View>
-      <View style={styles.body}>
-        <Animated.ScrollView
-          ref={scrollRef}
-          onScroll={onScroll}
-          scrollEventThrottle={16}
-          onLayout={onViewportLayout}
-          onContentSizeChange={onContentSizeChange}
-          showsVerticalScrollIndicator={false}
-        >
-          <Animated.View style={styles.timeline} entering={ENTERING.content}>
-            {lineGeometry && (
-              <TimelineLine
-                geometry={lineGeometry}
-                color={accentColor}
-                scrollY={scrollY}
-                viewportHeight={viewportHeight}
-              />
-            )}
-            {entries.map(renderEntry)}
-          </Animated.View>
-        </Animated.ScrollView>
-        <TimelineIndex
-          sections={sections}
-          activeKey={activeSectionKey}
-          accentColor={accentColor}
-          onSelect={handleSectionSelect}
-        />
-      </View>
+      {isLoading ? (
+        <Animated.View style={styles.loader} entering={FadeIn.delay(LOADER_DELAY)}>
+          <ActivityIndicator color={accentColor} />
+        </Animated.View>
+      ) : (
+        <View style={styles.body}>
+          <Animated.ScrollView
+            ref={scrollRef}
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+            onLayout={onViewportLayout}
+            onContentSizeChange={onContentSizeChange}
+            showsVerticalScrollIndicator={false}
+          >
+            <Animated.View style={styles.timeline} entering={ENTERING.content}>
+              {lineGeometry && (
+                <TimelineLine
+                  geometry={lineGeometry}
+                  color={accentColor}
+                  scrollY={scrollY}
+                  viewportHeight={viewportHeight}
+                />
+              )}
+              {entries.map(renderEntry)}
+            </Animated.View>
+          </Animated.ScrollView>
+          <TimelineIndex
+            sections={sections}
+            activeKey={activeSectionKey}
+            accentColor={accentColor}
+            onSelect={handleSectionSelect}
+          />
+        </View>
+      )}
     </View>
   );
 };

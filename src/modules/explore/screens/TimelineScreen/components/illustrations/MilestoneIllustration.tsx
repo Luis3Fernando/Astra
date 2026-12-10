@@ -1,4 +1,5 @@
 import React, { type ComponentType } from 'react';
+import { StyleSheet, View } from 'react-native';
 import type { Milestone } from '@/core/types/milestone.types';
 import { AsteroidImpactIllustration } from './AsteroidImpactIllustration';
 import { BlackHoleIllustration } from './BlackHoleIllustration';
@@ -32,6 +33,7 @@ import { VenusLanderIllustration } from './VenusLanderIllustration';
 import { VostokIllustration } from './VostokIllustration';
 import { VoyagerIllustration } from './VoyagerIllustration';
 import type { IllustrationProps } from './illustration.types';
+import { useHasBeenActive } from '../AnimationActivity';
 
 const ILLUSTRATIONS: Partial<Record<string, ComponentType<IllustrationProps>>> = {
   'sputnik-1': SputnikIllustration,
@@ -71,7 +73,17 @@ interface Props extends IllustrationProps {
 }
 
 export const MilestoneIllustration = ({ milestone, size, color }: Props) => {
+  const hasBeenVisible = useHasBeenActive();
   const Illustration = ILLUSTRATIONS[milestone.id];
+  if (!hasBeenVisible) {
+    return <View style={[styles.placeholder, { width: size, height: size, backgroundColor: `${color}10` }]} />;
+  }
   if (Illustration) return <Illustration size={size} color={color} />;
   return <CategoryEmblem size={size} color={color} category={milestone.category} />;
 };
+
+const styles = StyleSheet.create({
+  placeholder: {
+    borderRadius: 999,
+  },
+});
