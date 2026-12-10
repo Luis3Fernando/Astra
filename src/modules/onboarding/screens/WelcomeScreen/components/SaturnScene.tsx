@@ -4,7 +4,7 @@ import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, RadialGradient, Stop } from 'react-native-svg';
 import { COLORS } from '@/core/theme/colors';
 import { ENTERING, TIMINGS } from '@/shared/animations/transitions';
-import { useLoopingValue } from '../../../hooks/useLoopingValue';
+import { useLoopingValue } from '@/shared/animations/useLoopingValue';
 
 const { width } = Dimensions.get('window');
 const SIZE = width * 0.9;

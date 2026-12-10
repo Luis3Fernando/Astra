@@ -3,7 +3,7 @@ import { Dimensions, StyleSheet } from 'react-native';
 import Animated, { Easing, FadeInUp, useAnimatedStyle } from 'react-native-reanimated';
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
 import { COLORS } from '@/core/theme/colors';
-import { useLoopingValue } from '../../../hooks/useLoopingValue';
+import { useLoopingValue } from '@/shared/animations/useLoopingValue';
 
 const { width } = Dimensions.get('window');
 const HEIGHT = 460;

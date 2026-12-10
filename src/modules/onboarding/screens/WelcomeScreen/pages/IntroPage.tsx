@@ -5,7 +5,7 @@ import Animated, { Easing, FadeIn, useAnimatedStyle } from 'react-native-reanima
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS } from '@/core/theme/colors';
 import { staggeredEntrance } from '@/shared/animations/transitions';
-import { useLoopingValue } from '../../../hooks/useLoopingValue';
+import { useLoopingValue } from '@/shared/animations/useLoopingValue';
 import { SpaceHorizon } from '../components/SpaceHorizon';
 import { ONBOARDING_LAYOUT } from '../WelcomeScreen.styles';
 import { styles } from './IntroPage.styles';

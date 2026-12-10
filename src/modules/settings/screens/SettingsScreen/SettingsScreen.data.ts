@@ -14,8 +14,6 @@ export type SettingsToggleId = 'startWithFavoritePlanet' | 'haptics';
 
 export type SettingsActionId =
   | 'resetApp'
-  | 'buyMeACoffee'
-  | 'contactDeveloper'
   | 'replayOnboarding'
   | 'about';
 
@@ -79,30 +77,6 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
         label: 'Restablecer',
         icon: { set: 'feather', name: 'rotate-ccw' },
         tone: 'danger',
-      },
-    ],
-  },
-  {
-    id: 'support',
-    title: 'SOPORTE Y FEEDBACK',
-    rows: [
-      {
-        id: 'buy-me-a-coffee',
-        kind: 'action',
-        action: 'buyMeACoffee',
-        trailing: 'external',
-        label: 'Invítame un café',
-        icon: { set: 'feather', name: 'coffee' },
-        tone: 'accent',
-      },
-      {
-        id: 'contact',
-        kind: 'action',
-        action: 'contactDeveloper',
-        trailing: 'external',
-        label: 'Contactar al desarrollador',
-        icon: { set: 'feather', name: 'mail' },
-        tone: 'accent',
       },
     ],
   },

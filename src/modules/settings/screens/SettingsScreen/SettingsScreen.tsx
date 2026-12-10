@@ -36,8 +36,7 @@ export const SettingsScreen = () => {
   );
   const resetAppCompletely = useUserConfigStore((state) => state.resetAppCompletely);
 
-  const { openEmailContact, openBuyMeACoffee, navigateToAbout, replayOnboarding } =
-    useSettingsActions();
+  const { navigateToAbout, replayOnboarding } = useSettingsActions();
 
   useEffect(
     () => () => {
@@ -97,12 +96,10 @@ export const SettingsScreen = () => {
   const actionHandlers = useMemo<Record<SettingsActionId, () => void>>(
     () => ({
       resetApp: openResetModal,
-      buyMeACoffee: openBuyMeACoffee,
-      contactDeveloper: openEmailContact,
       replayOnboarding,
       about: navigateToAbout,
     }),
-    [navigateToAbout, openBuyMeACoffee, openEmailContact, openResetModal, replayOnboarding]
+    [navigateToAbout, openResetModal, replayOnboarding]
   );
 
   const renderRow = (row: SettingsRowData) => {

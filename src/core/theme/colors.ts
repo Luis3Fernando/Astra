@@ -25,6 +25,19 @@ export const COLORS = {
     uranus: '#70D6FF',
     neptune: '#3A86FF',
   },
+
+  milestones: {
+    humans: '#FFB45C',
+    moon: '#B8C4FF',
+    planets: '#FF7A7A',
+    telescopes: '#5CE1E6',
+    spacecraft: '#C69CFF',
+  },
+
+  brands: {
+    linkedin: '#0A66C2',
+    instagram: '#E4405F',
+  },
 } as const;
 
 export type ColorKeys = keyof typeof COLORS;
